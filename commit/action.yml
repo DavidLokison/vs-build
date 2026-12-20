@@ -55,7 +55,12 @@ runs:
       shell: bash
       run: |
         sed -E -e '/^## \[Unreleased]$/a\\n## [${{ env.version }}] - ${{ env.date }}' -e 's/^\[(Unreleased)](: .*\/)([^\/]*)\.\.\.HEAD$/[\1]\2${{ env.tag }}...HEAD\n[${{ env.version }}]\2\3...${{ env.tag }}/' -i ${{ env.file }}
-        git add ${{ env.file }}
+        if ! grep -q '^\[Unreleased\]:' "$file"; then
+          printf '\n[Unreleased]: %s/%s/compare/%s...HEAD\n[%s]: %s/%s/releases/tag/%s\n' \
+            "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$tag" \
+            "$version" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$tag" >> "$file"
+        fi
+        git add "$file"
       env:
         date: ${{ steps.date.outputs.date }}
         file: ${{ inputs.changelog-path }}
